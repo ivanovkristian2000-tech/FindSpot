@@ -11,18 +11,23 @@ class Review(TimestampModel):
 
     reservation = models.OneToOneField(
         "reservations.Reservation",
-        on_delete=models.CASCADE,
-        related_name="review"
+        on_delete=models.PROTECT,
+        related_name="review",
+        verbose_name="Reservation"
     )
 
     rating = models.PositiveSmallIntegerField(
+        verbose_name="Rating",
         validators=[
             MinValueValidator(1),
             MaxValueValidator(5)
         ]
     )
 
-    comment = models.TextField(max_length=2000)
+    comment = models.TextField(
+        max_length=2000,
+        verbose_name="Comment"
+    )
 
     class Meta:
         verbose_name = "Review"
