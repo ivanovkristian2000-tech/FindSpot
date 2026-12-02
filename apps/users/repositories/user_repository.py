@@ -16,3 +16,7 @@ class UserRepository:
     @staticmethod
     def add_to_group(user, group):
         user.groups.add(group)
+
+    @staticmethod
+    def is_in_group(user, name):
+        return user.groups.filter(name=name).exists()
