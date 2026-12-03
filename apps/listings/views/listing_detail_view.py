@@ -1,0 +1,61 @@
+from rest_framework import status
+from rest_framework.permissions import AllowAny, SAFE_METHODS
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.listings.serializers import ListingSerializer
+from apps.listings.services import ListingService
+from apps.users.permissions import IsLandlord, IsOwner
+
+
+class ListingDetailView(APIView):
+
+    def get_permissions(self):
+        if self.request.method in SAFE_METHODS:
+            return [AllowAny()]
+
+        return [IsLandlord(), IsOwner()]
+
+    def get(self, request, pk):
+        listing = ListingService.get_public_listing(pk)
+
+        serializer = ListingSerializer(listing)
+
+        return Response(serializer.data)
+
+    def put(self, request, pk):
+        return self._update(request, pk, partial=False)
+
+    def patch(self, request, pk):
+        return self._update(request, pk, partial=True)
+
+    def _update(self, request, pk, partial):
+        listing = ListingService.get_listing(pk)
+
+        self.check_object_permissions(request, listing)
+
+        serializer = ListingSerializer(
+            listing,
+            data=request.data,
+            partial=partial
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        listing = ListingService.update_listing(
+            listing,
+            serializer.validated_data
+        )
+
+        return Response(ListingSerializer(listing).data)
+
+    def delete(self, request, pk):
+        listing = ListingService.get_listing(pk)
+
+        self.check_object_permissions(request, listing)
+
+        ListingService.delete_listing(listing)
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
