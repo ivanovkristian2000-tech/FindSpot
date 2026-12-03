@@ -6,6 +6,8 @@ from apps.reservations.models import Reservation
 
 class ReservationSerializer(serializers.ModelSerializer):
 
+    status = serializers.SerializerMethodField()
+
     class Meta:
         model = Reservation
 
@@ -45,3 +47,12 @@ class ReservationSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+    def get_status(self, obj):
+        if (
+                obj.status == Reservation.Status.CONFIRMED
+                and obj.end_date <= timezone.localdate()
+        ):
+            return Reservation.Status.COMPLETED
+
+        return obj.status
