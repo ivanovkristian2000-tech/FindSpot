@@ -17,7 +17,9 @@ class ListingListCreateView(APIView):
         return [AllowAny()]
 
     def get(self, request):
-        listings = ListingService.get_active_listings()
+        listings = ListingService.get_active_listings(
+            request.query_params
+        )
 
         serializer = ListingSerializer(
             listings,

@@ -2,13 +2,47 @@ from django.db.models.deletion import ProtectedError
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.listings.repositories import ListingRepository
+from apps.listings.filters import ListingFilter
 
 
 class ListingService:
 
     @staticmethod
-    def get_active_listings():
-        return ListingRepository.get_active()
+    def get_active_listings(query_params=None):
+        queryset = ListingRepository.get_active()
+
+        listing_filter = ListingFilter(
+            data=query_params if query_params is not None else {},
+            queryset=queryset
+        )
+
+        if not listing_filter.is_valid():
+            raise ValidationError({
+                field: list(errors)
+                for field, errors in listing_filter.errors.items()
+            })
+
+        data = listing_filter.form.cleaned_data
+
+        min_price = data.get("min_price")
+        max_price = data.get("max_price")
+
+        if min_price is not None and max_price is not None:
+            if min_price > max_price:
+                raise ValidationError({
+                    "min_price": "Cannot exceed max_price."
+                })
+
+        min_rooms = data.get("min_rooms")
+        max_rooms = data.get("max_rooms")
+
+        if min_rooms is not None and max_rooms is not None:
+            if min_rooms > max_rooms:
+                raise ValidationError({
+                    "min_rooms": "Cannot exceed max_rooms."
+                })
+
+        return listing_filter.qs
 
     @staticmethod
     def get_listing(listing_id):
