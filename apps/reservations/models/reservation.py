@@ -14,6 +14,7 @@ class Reservation(TimestampModel):
         REJECTED = "rejected", "Rejected"
         CANCELLED = "cancelled", "Cancelled"
         COMPLETED = "completed", "Completed"
+        EXPIRED = "expired", "Expired"
 
     renter = models.ForeignKey(
         settings.AUTH_USER_MODEL,

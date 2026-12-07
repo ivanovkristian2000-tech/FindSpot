@@ -17,7 +17,9 @@ class ListingDetailView(APIView):
         return [IsLandlord(), IsOwner()]
 
     def get(self, request, pk):
-        listing = ListingService.get_public_listing(pk)
+        listing = ListingService.get_public_listing(
+            pk, request.user
+        )
 
         serializer = ListingSerializer(listing)
 

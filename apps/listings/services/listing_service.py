@@ -54,11 +54,12 @@ class ListingService:
         return listing
 
     @staticmethod
-    def get_public_listing(listing_id):
+    def get_public_listing(listing_id, user):
         listing = ListingService.get_listing(listing_id)
 
         if not listing.is_active:
-            raise NotFound("Listing not found.")
+            if not user.is_authenticated or listing.owner_id != user.id:
+                raise NotFound("Listing not found.")
 
         return listing
 

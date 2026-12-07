@@ -1,10 +1,18 @@
+from django.contrib.auth import get_user_model
 from django.db.models import Q
 
 from apps.listings.models import Listing
+from apps.reservations.constants import PENDING_TTL
 from apps.reservations.models import Reservation
 
 
 class ReservationRepository:
+
+    @staticmethod
+    def lock_renter(renter_id):
+        return get_user_model().objects.select_for_update().get(
+            pk=renter_id
+        )
 
     @staticmethod
     def get_listing_for_update(listing_id):
@@ -25,7 +33,7 @@ class ReservationRepository:
         ).first()
 
     @staticmethod
-    def get_for_user(user, is_renter, is_landlord):
+    def get_for_user(user, is_renter, is_landlord, status=None):
         conditions = Q(pk__in=[])
 
         if is_renter:
@@ -34,16 +42,31 @@ class ReservationRepository:
         if is_landlord:
             conditions |= Q(listing__owner=user)
 
-        return Reservation.objects.filter(conditions)
+        queryset = Reservation.objects.filter(conditions)
+
+        if status is not None:
+            queryset = queryset.filter(status=status)
+
+        return queryset
+
+    @staticmethod
+    def count_active_pending(renter, now, today):
+        reservations = Reservation.objects.select_for_update().filter(
+            renter=renter,
+            status=Reservation.Status.PENDING,
+            created_at__gt=now - PENDING_TTL,
+            start_date__gt=today,
+        )
+
+        return len(list(
+            reservations.values_list("pk", flat=True)
+        ))
 
     @staticmethod
     def has_overlap(listing, start_date, end_date, exclude_id=None):
         reservations = Reservation.objects.select_for_update().filter(
             listing=listing,
-            status__in=[
-                Reservation.Status.PENDING,
-                Reservation.Status.CONFIRMED,
-            ],
+            status=Reservation.Status.CONFIRMED,
             start_date__lt=end_date,
             end_date__gt=start_date,
         )
@@ -65,3 +88,24 @@ class ReservationRepository:
         )
 
         return reservation
+
+    @staticmethod
+    def expire_pending(now, today):
+        return Reservation.objects.filter(
+            Q(created_at__lte=now - PENDING_TTL)
+            | Q(start_date__lte=today),
+            status=Reservation.Status.PENDING,
+        ).update(
+            status=Reservation.Status.EXPIRED,
+            updated_at=now,
+        )
+
+    @staticmethod
+    def complete_reservations(now, today):
+        return Reservation.objects.filter(
+            status=Reservation.Status.CONFIRMED,
+            end_date__lte=today,
+        ).update(
+            status=Reservation.Status.COMPLETED,
+            updated_at=now,
+        )

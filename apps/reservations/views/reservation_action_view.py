@@ -10,7 +10,7 @@ class ReservationActionView(APIView):
 
     def get_permissions(self):
         if self.kwargs["action"] == "cancel":
-            return [IsRenter()]
+            return [(IsRenter | IsLandlord)()]
 
         return [IsLandlord()]
 

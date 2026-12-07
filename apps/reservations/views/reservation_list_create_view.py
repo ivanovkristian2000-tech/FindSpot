@@ -18,7 +18,8 @@ class ReservationListCreateView(APIView):
 
     def get(self, request):
         reservations = ReservationService.get_reservations(
-            request.user
+            request.user,
+            status=request.query_params.get("status"),
         )
 
         serializer = ReservationSerializer(
