@@ -1,11 +1,13 @@
 from apps.listings.models import Listing
+from django.db.models import Count
 
 
 class ListingRepository:
 
     @staticmethod
     def get_active():
-        return Listing.objects.filter(is_active=True)
+        return Listing.objects.filter(is_active=True).annotate(views_count=Count("view_history"))
+
 
     @staticmethod
     def get_by_id(listing_id):

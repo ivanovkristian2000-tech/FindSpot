@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from apps.listings.serializers import ListingSerializer
 from apps.listings.services import ListingService
 from apps.users.permissions import IsLandlord, IsOwner
+from apps.listings.services import HistoryService
 
 
 class ListingDetailView(APIView):
@@ -20,6 +21,8 @@ class ListingDetailView(APIView):
         listing = ListingService.get_public_listing(
             pk, request.user
         )
+
+        HistoryService.record_view(request.user, listing)
 
         serializer = ListingSerializer(listing)
 

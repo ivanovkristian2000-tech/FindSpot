@@ -54,6 +54,7 @@ class ListingFilter(django_filters.FilterSet):
         fields=(
             ("price", "price"),
             ("created_at", "created_at"),
+            ("views_count", "views_count"),
         )
     )
 

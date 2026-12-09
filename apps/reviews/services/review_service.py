@@ -1,4 +1,6 @@
 from django.db import transaction
+from datetime import timedelta
+from django.utils import timezone
 
 from rest_framework.exceptions import (
     NotFound,
@@ -13,6 +15,8 @@ from apps.reviews.repositories import ReviewRepository
 
 
 class ReviewService:
+
+    REVIEW_DEADLINE_DAYS = 30
 
     @staticmethod
     @transaction.atomic
@@ -32,6 +36,14 @@ class ReviewService:
         if reservation.status != Reservation.Status.COMPLETED:
             raise ValidationError(
                 "Only completed reservations can be reviewed."
+            )
+
+        if timezone.localdate() > (
+                reservation.end_date
+                + timedelta(days=ReviewService.REVIEW_DEADLINE_DAYS)
+        ):
+            raise ValidationError(
+                "Reviews can only be submitted within 30 days after checkout."
             )
 
         if ReviewRepository.exists_for_reservation(reservation):

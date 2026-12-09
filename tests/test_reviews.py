@@ -9,6 +9,27 @@ from .base import BaseAPITestCase
 
 class ReviewAPITests(BaseAPITestCase):
 
+    def test_review_deadline(self):
+        today = timezone.localdate()
+
+        Reservation.objects.filter(
+            pk=self.reservation.pk
+        ).update(
+            start_date=today - timedelta(days=40),
+            end_date=today - timedelta(days=31),
+        )
+
+        self.authenticate(self.renter)
+
+        response = self.client.post(
+            "/api/reviews/",
+            self.review_data(),
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("30 days", str(response.data))
+
     def setUp(self):
         self.reservation = self.make_reservation(
             Reservation.Status.COMPLETED

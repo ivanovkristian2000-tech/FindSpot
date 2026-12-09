@@ -5,6 +5,11 @@ from apps.listings.views import (
     ListingDetailView,
     MyListingsView
 )
+from apps.listings.views import (
+    SearchHistoryView,
+    ListingViewHistoryView,
+    PopularSearchView,
+)
 
 
 urlpatterns = [
@@ -22,5 +27,20 @@ urlpatterns = [
         "<int:pk>/",
         ListingDetailView.as_view(),
         name="listing-detail"
+    ),
+    path(
+        "history/search/",
+        SearchHistoryView.as_view(),
+        name="search-history",
+    ),
+    path(
+        "history/views/",
+        ListingViewHistoryView.as_view(),
+        name="view-history",
+    ),
+    path(
+        "popular-searches/",
+        PopularSearchView.as_view(),
+        name="popular-searches",
     ),
 ]

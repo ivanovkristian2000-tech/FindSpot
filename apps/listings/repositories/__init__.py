@@ -1,1 +1,2 @@
 from .listing_repository import ListingRepository
+from .history_repository import HistoryRepository

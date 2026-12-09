@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from apps.listings.serializers import ListingSerializer
 from apps.listings.services import ListingService
 from apps.users.permissions import IsLandlord
+from apps.listings.services import HistoryService
 
 
 class ListingListCreateView(APIView):
@@ -24,6 +25,11 @@ class ListingListCreateView(APIView):
         serializer = ListingSerializer(
             listings,
             many=True
+        )
+
+        HistoryService.record_search(
+            request.user,
+            request.query_params.get("search"),
         )
 
         return Response(serializer.data)
