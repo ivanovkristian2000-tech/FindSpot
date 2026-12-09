@@ -1,6 +1,7 @@
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
 
 from apps.reviews.serializers import ReviewSerializer
 from apps.reviews.services import ReviewService
@@ -11,6 +12,10 @@ class ReviewCreateView(APIView):
 
     permission_classes = [IsRenter]
 
+    @extend_schema(
+        request=ReviewSerializer,
+        responses={201: ReviewSerializer},
+    )
     def post(self, request):
         serializer = ReviewSerializer(
             data=request.data

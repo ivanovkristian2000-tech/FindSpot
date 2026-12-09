@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
 
 from apps.reservations.serializers import ReservationSerializer
 from apps.reservations.services import ReservationService
@@ -16,6 +17,9 @@ class ReservationListCreateView(APIView):
 
         return [IsAuthenticated()]
 
+    @extend_schema(
+        responses=ReservationSerializer(many=True),
+    )
     def get(self, request):
         reservations = ReservationService.get_reservations(
             request.user,
@@ -28,6 +32,10 @@ class ReservationListCreateView(APIView):
 
         return Response(serializer.data)
 
+    @extend_schema(
+        request=ReservationSerializer,
+        responses={201: ReservationSerializer},
+    )
     def post(self, request):
         serializer = ReservationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

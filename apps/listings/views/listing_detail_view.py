@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
 
 from apps.listings.serializers import ListingSerializer
 from apps.listings.services import ListingService
@@ -17,6 +18,7 @@ class ListingDetailView(APIView):
 
         return [IsLandlord(), IsOwner()]
 
+    @extend_schema(responses=ListingSerializer)
     def get(self, request, pk):
         listing = ListingService.get_public_listing(
             pk, request.user
@@ -28,9 +30,11 @@ class ListingDetailView(APIView):
 
         return Response(serializer.data)
 
+    @extend_schema(request=ListingSerializer, responses=ListingSerializer)
     def put(self, request, pk):
         return self._update(request, pk, partial=False)
 
+    @extend_schema(request=ListingSerializer, responses=ListingSerializer)
     def patch(self, request, pk):
         return self._update(request, pk, partial=True)
 
@@ -54,6 +58,7 @@ class ListingDetailView(APIView):
 
         return Response(ListingSerializer(listing).data)
 
+    @extend_schema(request=None, responses={204: None})
     def delete(self, request, pk):
         listing = ListingService.get_listing(pk)
 
